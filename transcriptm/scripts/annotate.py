@@ -19,8 +19,8 @@ if genome_dir != "none" and fna == "none" and gff == 'none':
 
 elif genome_dir == "none" and fna != "none" and gff != 'none':
 	subprocess.Popen(
-		"ln -s %s annotate/combined_reference.fna && "
-		"ln -s %s annotate/combined_reference.gff && "
+		"ln -sf %s annotate/combined_reference.fna && "
+		"ln -sf %s annotate/combined_reference.gff && "
 		"touch annotate/done" %
 		(fna, gff), shell=True).wait()
 
