@@ -84,18 +84,16 @@ except subprocess.CalledProcessError as e:
 command = (
 	"samtools faidx annotate/combined_reference.fna && "
 	"awk -v FS=\"\t\" -v OFS=\"\t\" '{{print $1 FS \"0\" FS ($2-1)}}' annotate/combined_reference.fna.fai > annotate/combined_reference.bed && "
-	"fgrep -w -f detect_contam/contaminated_contigs_list annotate/combined_reference.bed > detect_contam/contaminated_contigs.bed && "
-	"fgrep -w -f detect_contam/non-contaminated_contigs_list annotate/combined_reference.bed > detect_contam/non-contaminated_contigs.bed"
+	"(fgrep -w -f detect_contam/contaminated_contigs_list annotate/combined_reference.bed > detect_contam/contaminated_contigs.bed || true) && "
+	"(fgrep -w -f detect_contam/non-contaminated_contigs_list annotate/combined_reference.bed > detect_contam/non-contaminated_contigs.bed || true)"
 )
 try:
     subprocess.run(command, shell=True, check=True, capture_output=True, text=True)
 except subprocess.CalledProcessError as e:
     print(f"An error occurred: {e}")
 command = (
-	"samtools view -bh -L detect_contam/contaminated_contigs.bed coverm_filter/combined_reference_filtered.bam > detect_contam/contam_contigs.bam && "
-	"samtools view -bh -L detect_contam/non-contaminated_contigs.bed coverm_filter/combined_reference_filtered.bam > detect_contam/non-contam_contigs.bam && "
-	"samtools index detect_contam/contam_contigs.bam && "
-	"samtools index detect_contam/non-contam_contigs.bam"
+    "([ -s detect_contam/contaminated_contigs.bed ] && samtools view -bh -L detect_contam/contaminated_contigs.bed coverm_filter/combined_reference_filtered.bam > detect_contam/contam_contigs.bam && samtools index detect_contam/contam_contigs.bam || true) && "
+    "([ -s detect_contam/non-contaminated_contigs.bed ] && samtools view -bh -L detect_contam/non-contaminated_contigs.bed coverm_filter/combined_reference_filtered.bam > detect_contam/non-contam_contigs.bam && samtools index detect_contam/non-contam_contigs.bam || true)"
 )
 try:
     subprocess.run(command, shell=True, check=True, capture_output=True, text=True)

@@ -38,19 +38,12 @@ def run(command, stdin=None):
     stdout, stderr = process.communicate(stdin)
 
     if process.returncode != 0:
-        raise ExternCalledProcessError(process, command, stdout.decode(), stderr.decode())
+        raise subprocess.CalledProcessError(process.returncode, command, stdout, stderr)
     return stdout
 
 def get_conda_path():
     try:
         CONDA_PATH = run("conda config --show envs_dirs | sed -n 2p | sed 's/  - //;s/$/\//'").decode().rstrip()
         return CONDA_PATH
-    except KeyError:
-        print('\n' + '=' * 80)
-        print(' ERROR '.center(80))
-        print('_' * 80 + '\n')
-        print("The 'CONDA_ENV_PATH' environment variable is not defined.".center(80) + '\n')
-        print('Please set this variable to your default server/home directory conda environment path.'.center(80))
-        print('Alternatively, use --conda-prefix flag.'.center(80))
-        print('=' * 80)
-        sys.exit(1)
+    except Exception:
+        return ""
